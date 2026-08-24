@@ -25,7 +25,7 @@ function isHashPresentInFirebase_(hash) {
  * @param {string} hash - The binary hash.
  * @param {string} filePath - The Google Drive path and filename.
  */
-function saveImageRecordInFirebase(hash, filePath) {
+function saveImageRecordInFirebase_(hash, filePath) {
     const url = FIREBASE_DB_URL + "images/" + hash + ".json?auth=" + FIREBASE_SECRET;
 
     const payload = {
