@@ -3,7 +3,7 @@ const EMQX_API_URL = 'https://jd217a21.ala.us-east-1.emqxsl.com:8443/api/v5/publ
 
 const MQTT_TOPIC = 'showPicture';
 
-function send_mqtt_display_event(image_hash, image_path) {
+function send_mqtt_display_event_(image_hash, image_path) {
 
     const props = PropertiesService.getScriptProperties();
 

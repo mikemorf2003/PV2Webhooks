@@ -14,7 +14,6 @@ function doPost(e) {
         } else {
             return createErrorResponse("Unrecognized action")
         }
-
     } catch (error) {
         return createErrorResponse(error)
     }
@@ -46,12 +45,12 @@ function handleDisplayRequest_(payload) {
         return createErrorResponse('no hash value supplied')
     }
 
-    firebaseEntry = fetchFirebaseEntryForHash(payload.imageSha256Hash)
+    firebaseEntry = fetchFirebaseEntryForHash_(payload.imageSha256Hash)
     if (!firebaseEntry) {
         return createErrorResponse('image must be uploaded first')
     }
 
-    mqtt_result = send_mqtt_display_event(payload.imageSha256Hash, firebaseEntry.path)
+    mqtt_result = send_mqtt_display_event_(payload.imageSha256Hash, firebaseEntry.path)
 
     return ContentService.createTextOutput(JSON.stringify({
         success: mqtt_result.succeeded,
@@ -77,11 +76,10 @@ function handleUploadRequest_(payload) {
 
     // determine the year and month the picture was taken (ideally) or today's
     // year and month if not provided in the json payload
-    var yearAndMonth = getYearAndMonth(payload)
+    var yearAndMonth = getYearAndMonth_(payload)
 
     // find or create a folder to contain the image based on the year and month
-    var folder = findOrCreateFolderForYearAndMonth(
-    digitalPicturesFolder, yearAndMonth)
+    var folder = findOrCreateFolderForYearAndMonth_(digitalPicturesFolder, yearAndMonth)
 
     if (!folder) {
         return createErrorResponse("Failed to create or find parentFolder")
@@ -103,16 +101,16 @@ function handleUploadRequest_(payload) {
     var blob = Utilities.newBlob(decodedData, payload.type, payload.filename);
 
     const rawHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, blob.getBytes());
-    var stringHash = convertBinaryToHexString(rawHash)
+    var stringHash = convertBinaryToHexString_(rawHash)
 
     // check if stringHash in firebase db already, if so - return duplicate error
-    var relativeFilePath = getRelativeFolderPath(folder, digitalPicturesFolder) + '/' + payload.filename;
+    var relativeFilePath = getRelativeFolderPath_(folder, digitalPicturesFolder) + '/' + payload.filename;
 
-    if (!isHashPresentInFirebase(stringHash)) {
+    if (!isHashPresentInFirebase_(stringHash)) {
         return createErrorResponse("Duplicate Image")
     }
 
-    saveImageRecordInFirebase(stringHash, relativeFilePath)
+    saveImageRecordInFirebase_(stringHash, relativeFilePath)
 
     // Commit the file to Google Drive
     var file = folder.createFile(blob);
@@ -125,7 +123,7 @@ function handleUploadRequest_(payload) {
     })).setMimeType(ContentService.MimeType.JSON);
 }
 
-function getRelativeFolderPath(startFolder, rootFolder) {
+function getRelativeFolderPath_(startFolder, rootFolder) {
     try {
         let path = startFolder.getName();
 
@@ -160,7 +158,7 @@ function getRelativeFolderPath(startFolder, rootFolder) {
     }
 }
 
-function convertBinaryToHexString(binaryArray) {
+function convertBinaryToHexString_(binaryArray) {
     let hashStr = "";
     for (let i = 0; i < binaryArray.length; i++) {
     let byteVal = binaryArray[i];
@@ -192,7 +190,7 @@ function convertBinaryToHexString(binaryArray) {
     and conforming to the above format or does not have them at all, in which
     case the year and month are determined by the current date
   */
-function getYearAndMonth(payload) {
+function getYearAndMonth_(payload) {
 
     // use the year and month from the metadata of the post request, if present
     if (payload.year && payload.month) {
@@ -217,7 +215,7 @@ function getYearAndMonth(payload) {
     returns it as the parent folder if present. if not, creates a folder of the same name
     as the month and returns that.
 */
-function findOrCreateFolderForYearAndMonth(digitalPicturesFolder, yearAndMonth) {
+function findOrCreateFolderForYearAndMonth_(digitalPicturesFolder, yearAndMonth) {
 
     var yearFolder;
     const digitalPictureFolderIterator = digitalPicturesFolder.getFoldersByName(yearAndMonth.year);

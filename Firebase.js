@@ -2,7 +2,7 @@
 const FIREBASE_DB_URL = "https://pictureviewer2hashdb-default-rtdb.firebaseio.com/"; // Include trailing slash
 const FIREBASE_SECRET = "PYdpo04ciKyFMzMJCR4TOhpCoLNoEU0cztvh7clp";
 
-function fetchFirebaseEntryForHash(hash) {
+function fetchFirebaseEntryForHash_(hash) {
     // We check if a record exists at the specific hash path
     const url = FIREBASE_DB_URL + "images/" + hash + ".json?auth=" + FIREBASE_SECRET;
 
@@ -16,8 +16,8 @@ function fetchFirebaseEntryForHash(hash) {
     return data
 }
 
-function isHashPresentInFirebase(hash) {
-    return fetchFirebaseEntryForHash(hash) !== null;
+function isHashPresentInFirebase_(hash) {
+    return fetchFirebaseEntryForHash_(hash) !== null;
 }
 
 /**
