@@ -17,8 +17,8 @@ function authenticateUploadRequest_(e) {
 
     const suppliedSignature = getParameter_(e, 'signature');
 
-    # note: the following fields are not used in the signature calculation, but are part of the payload being
-    # processed
+    // note: the following fields are not used in the signature calculation, but are part of the payload being
+    // processed
 
     const type = getParameter_(e, 'type')
 
@@ -69,7 +69,7 @@ function authenticateUploadRequest_(e) {
 
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
-    # return an object containing fields required to process the image
+    // return an object containing fields required to process the image
     return {
         timestamp: timestamp,
         nonce: nonce,
@@ -136,7 +136,7 @@ function authenticateDisplayRequest_(e) {
 
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
-    # return an object containing fields required to process the image
+    // return an object containing fields required to process the image
     return {
         timestamp: timestamp,
         nonce: nonce,
