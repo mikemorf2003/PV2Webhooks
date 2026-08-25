@@ -135,6 +135,7 @@ function authenticateDisplayRequest_(e) {
     // Only consume the nonce AFTER authentication succeeds.
     // ----------------------------------------------------------
     const cache = CacheService.getScriptCache();
+    const nonceKey = 'display_nonce_' + nonce;
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
     // return an object containing fields required to process the image

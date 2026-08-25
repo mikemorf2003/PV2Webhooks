@@ -41,20 +41,20 @@ function createErrorResponse_(error) {
 
 function handleDisplayRequest_(payload) {
 
-    if (!payload.imageSha256Hash) {
+    if (!payload.imageHash) {
         return createErrorResponse_('no hash value supplied')
     }
 
-    firebaseEntry = fetchFirebaseEntryForHash_(payload.imageSha256Hash)
+    firebaseEntry = fetchFirebaseEntryForHash_(payload.imageHash)
     if (!firebaseEntry) {
         return createErrorResponse_('image must be uploaded first')
     }
 
-    mqtt_result = send_mqtt_display_event_(payload.imageSha256Hash, firebaseEntry.path)
+    mqtt_result = send_mqtt_display_event_(payload.imageHash, firebaseEntry.path)
 
     return ContentService.createTextOutput(JSON.stringify({
         success: mqtt_result.succeeded,
-        response: body
+        response: mqtt_result.body
     })).setMimeType(ContentService.MimeType.JSON);
 }
 
