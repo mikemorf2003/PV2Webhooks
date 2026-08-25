@@ -7,15 +7,15 @@ function doPost(e) {
 
         if (action === "upload") {
             payload = authenticateUploadRequest_(e);
-            handleUploadRequest_(payload)
+            return handleUploadRequest_(payload)
         } else if (action === "display") {
             payload = authenticateDisplayRequest_(e);
-            handleDisplayRequest_(payload)
+            return handleDisplayRequest_(payload)
         } else {
-            return createErrorResponse("Unrecognized action")
+            return createErrorResponse_("Unrecognized action")
         }
     } catch (error) {
-        return createErrorResponse(error)
+        return createErrorResponse_(error)
     }
 }
 
@@ -42,12 +42,12 @@ function createErrorResponse_(error) {
 function handleDisplayRequest_(payload) {
 
     if (!payload.imageSha256Hash) {
-        return createErrorResponse('no hash value supplied')
+        return createErrorResponse_('no hash value supplied')
     }
 
     firebaseEntry = fetchFirebaseEntryForHash_(payload.imageSha256Hash)
     if (!firebaseEntry) {
-        return createErrorResponse('image must be uploaded first')
+        return createErrorResponse_('image must be uploaded first')
     }
 
     mqtt_result = send_mqtt_display_event_(payload.imageSha256Hash, firebaseEntry.path)
@@ -82,7 +82,7 @@ function handleUploadRequest_(payload) {
     var folder = findOrCreateFolderForYearAndMonth_(digitalPicturesFolder, yearAndMonth)
 
     if (!folder) {
-        return createErrorResponse("Failed to create or find parentFolder")
+        return createErrorResponse_("Failed to create or find parentFolder")
     }
 
     // Decode the Base64 data into raw binary bytes
@@ -90,11 +90,11 @@ function handleUploadRequest_(payload) {
 
     // sanity check decoded data size
     if (decodedData.length === 0) {
-        return createErrorResponse("No image data")
+        return createErrorResponse_("No image data")
     }
 
     if (decodedData.length > MAX_BASE64_BYTES) {
-        return createErrorResponse("Image too large")
+        return createErrorResponse_("Image too large")
     }
 
     // Construct a Google Blob object from the raw data
@@ -106,8 +106,8 @@ function handleUploadRequest_(payload) {
     // check if stringHash in firebase db already, if so - return duplicate error
     var relativeFilePath = getRelativeFolderPath_(folder, digitalPicturesFolder) + '/' + payload.filename;
 
-    if (!isHashPresentInFirebase_(stringHash)) {
-        return createErrorResponse("Duplicate Image")
+    if (isHashPresentInFirebase_(stringHash)) {
+        return createErrorResponse_("Duplicate Image")
     }
 
     saveImageRecordInFirebase_(stringHash, relativeFilePath)
@@ -161,22 +161,22 @@ function getRelativeFolderPath_(startFolder, rootFolder) {
 function convertBinaryToHexString_(binaryArray) {
     let hashStr = "";
     for (let i = 0; i < binaryArray.length; i++) {
-    let byteVal = binaryArray[i];
+        let byteVal = binaryArray[i];
 
-    // Convert signed byte (-128 to 127) to unsigned (0 to 255)
-    if (byteVal < 0) {
-      byteVal += 256;
-    }
+        // Convert signed byte (-128 to 127) to unsigned (0 to 255)
+        if (byteVal < 0) {
+          byteVal += 256;
+        }
 
-    // Convert to a base-16 (hex) string
-    let byteHex = byteVal.toString(16);
+        // Convert to a base-16 (hex) string
+        let byteHex = byteVal.toString(16);
 
-    // Ensure two digits (e.g., "0a" instead of "a")
-    if (byteHex.length == 1) {
-      byteHex = "0" + byteHex;
-    }
+        // Ensure two digits (e.g., "0a" instead of "a")
+        if (byteHex.length == 1) {
+          byteHex = "0" + byteHex;
+        }
 
-    hashStr += byteHex;
+        hashStr += byteHex;
     }
 
     return hashStr;

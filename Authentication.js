@@ -1,5 +1,5 @@
-const MAX_CLOCK_SKEW_SECONDS = 5 * 60;
 const NONCE_TTL_SECONDS = 10 * 60;
+const MAX_CLOCK_SKEW_SECONDS = 30
 
 function authenticateUploadRequest_(e) {
 
@@ -52,9 +52,9 @@ function authenticateUploadRequest_(e) {
     // ----------------------------------------------------------
 
     const signingString =
-            timestampText + '\n' +
-            nonce + '\n' +
-            filename + '\n' +
+            timestampText + '|' +
+            nonce + '|' +
+            filename + '|' +
             image;
 
     // ----------------------------------------------------------
@@ -66,12 +66,13 @@ function authenticateUploadRequest_(e) {
     // ----------------------------------------------------------
     // Only consume the nonce AFTER authentication succeeds.
     // ----------------------------------------------------------
-
+    const cache = CacheService.getScriptCache();
+    const nonceKey = 'upload_nonce_' + nonce;
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
     // return an object containing fields required to process the image
     return {
-        timestamp: timestamp,
+        timestamp: timestampText,
         nonce: nonce,
         filename: filename,
         image: image,
@@ -120,8 +121,8 @@ function authenticateDisplayRequest_(e) {
     // ----------------------------------------------------------
 
     const signingString =
-            timestampText + '\n' +
-            nonce + '\n' +
+            timestampText + '|' +
+            nonce + '|' +
             hash;
 
     // ----------------------------------------------------------
@@ -133,12 +134,12 @@ function authenticateDisplayRequest_(e) {
     // ----------------------------------------------------------
     // Only consume the nonce AFTER authentication succeeds.
     // ----------------------------------------------------------
-
+    const cache = CacheService.getScriptCache();
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
     // return an object containing fields required to process the image
     return {
-        timestamp: timestamp,
+        timestamp: timestampText,
         nonce: nonce,
         imageHash: hash
     };
@@ -206,7 +207,7 @@ function validateSignature_(signingString, suppliedSignature) {
             Utilities.Charset.UTF_8
         );
 
-    const expectedSignature = bytesToHex_(expectedSignatureBytes);
+    const expectedSignature = convertBinaryToHexString_(expectedSignatureBytes);
 
     // ----------------------------------------------------------
     // Compare signatures
