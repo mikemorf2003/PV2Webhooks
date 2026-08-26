@@ -25,7 +25,7 @@ function sheetLog(dataToLog) {
         sheet.appendRow([timestamp, message]);
 
     } catch (error) {
-    // Fallback if the sheet cannot be opened or written to
+        // Fallback if the sheet cannot be opened or written to
         console.error("Failed to write to Google Sheet log: " + error.toString());
     }
 }

@@ -34,6 +34,7 @@ function getParameter_(e, name) {
 
 function createErrorResponse_(error) {
     return ContentService.createTextOutput(JSON.stringify({
+        success: false,
         status: "error",
         message: error.toString()
     })).setMimeType(ContentService.MimeType.JSON);
@@ -117,6 +118,7 @@ function handleUploadRequest_(payload) {
 
     // Return an explicit HTTP 200 success response payload
     return ContentService.createTextOutput(JSON.stringify({
+        success: true,
         status: "success",
         fileId: file.getId(),
         fileName: file.getName()
@@ -148,12 +150,12 @@ function getRelativeFolderPath_(startFolder, rootFolder) {
             parents = folder.getParents(); // Move up to the next parent level
         }
 
-        Logger.log('Folder Path: ' + path);
+        sheetLog('Folder Path: ' + path);
 
         return path;
     } catch (error) {
 
-        Logger.log('Error: ' + error.toString());
+        sheetLog('Error: ' + error.toString());
         return null;
     }
 }
