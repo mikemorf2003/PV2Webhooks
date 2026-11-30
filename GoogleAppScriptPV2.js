@@ -11,6 +11,9 @@ function doPost(e) {
         } else if (action === "display") {
             payload = authenticateDisplayRequest_(e);
             return handleDisplayRequest_(payload)
+        } else if (action === "note") {
+            payload = authenticateNoteRequest_(e)
+            return handleNoteRequest_(payload)
         } else {
             return createErrorResponse_("Unrecognized action")
         }
@@ -46,17 +49,41 @@ function handleDisplayRequest_(payload) {
         return createErrorResponse_('no hash value supplied')
     }
 
-    firebaseEntry = fetchFirebaseEntryForHash_(payload.imageHash)
-    if (!firebaseEntry) {
-        return createErrorResponse_('image must be uploaded first')
+    filePath = payload.filePath
+    if (filePath === null) {
+        firebaseEntry = fetchFirebaseEntryForHash_(payload.imageHash)
+        if (!firebaseEntry) {
+            return createErrorResponse_('image must be uploaded first')
+        }
+        filePath = firebaseEntry.path
     }
 
-    mqtt_result = send_mqtt_display_event_(payload.imageHash, firebaseEntry.path)
+    mqttResult = sendMQTTDisplayEvent_(payload.imageHash, filePath)
 
     return ContentService.createTextOutput(JSON.stringify({
-        success: mqtt_result.succeeded,
-        response: mqtt_result.body
+        success: mqttResult.succeeded,
+        response: mqttResult.body
     })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function handleNoteRequest_(payload) {
+
+    mqttResult = sendMQTTNoteEvent_(
+        payload.noteText,
+        payload.authorName,
+        payload.noteXPosPercentage,
+        payload.noteYPosPercentage,
+        payload.noteWidthPercentage,
+        payload.noteHeightPercentage,
+        payload.pictureHash,
+        payload.picturePath,
+        payload.noteIdWithinPicture
+    );
+
+    return ContextService.createTextOutput(JSON.stringify({
+        success: mqttResult.succeeded,
+        response: mqttResult.body
+    })).setMimeType(ContextService.MimeType.JSON);
 }
 
 function handleUploadRequest_(payload) {

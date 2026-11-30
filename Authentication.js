@@ -73,7 +73,6 @@ function authenticateUploadRequest_(e) {
     // return an object containing fields required to process the image
     return {
         timestamp: timestampText,
-        nonce: nonce,
         filename: filename,
         image: image,
         type: type
@@ -138,11 +137,120 @@ function authenticateDisplayRequest_(e) {
     const nonceKey = 'display_nonce_' + nonce;
     cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
 
+    // file path is only provided if the sender is picture viewer app
+    // running on pc. in this case, the image being displayed will
+    // already be present in the source drive and the path will be 
+    // provided. (for smartphones requesting a display request only
+    // the images hash is provided, which may or may not be present
+    // already on the source drive.)
+    const optional_path = getParameter_(e, 'file_path')
+
     // return an object containing fields required to process the image
     return {
         timestamp: timestampText,
-        nonce: nonce,
-        imageHash: hash
+        imageHash: hash,
+        filePath: optional_path
+    };
+}
+
+function authenticateNoteRequest_(e) {
+
+    // ----------------------------------------------------------
+    // Get form fields expected for upload request
+    // ----------------------------------------------------------
+
+    const timestamp = getParameter_(e, 'timestamp');
+
+    const nonce = getParameter_(e, 'nonce');
+
+    const noteText = getParameter_(e, 'note_text');
+    const authorName = getParameter_(e, 'author_name');
+
+    const noteXPosPercentage = getParameter_(e, 'x_pos_perc');
+    const noteYPosPercentage = getParameter_(e, 'y_pos_perc');
+    const noteWidthPercentage = getParameter_(e, 'width_perc');
+    const noteHeightPercentage = getParameter_(e, 'height_perc');
+
+    const pictureHash = getParameter_(e, 'picture_hash');
+    const picturePath = getParameter_(e, 'picture_path')
+
+    const suppliedSignature = getParameter_(e, 'signature');
+
+    if (!timestamp ||
+        !nonce ||
+        !noteText ||
+        !authorName ||
+        !noteXPosPercentage ||
+        !noteYPosPercentage ||
+        !noteWidthPercentage ||
+        !noteHeightPercentage ||
+        !pictureHash ||
+        !picturePath ||
+        !suppliedSignature) {
+
+        throw new SecurityError_('Missing parameter');
+    }
+
+
+    // ----------------------------------------------------------
+    // Validate timestamp
+    // ----------------------------------------------------------
+
+    validateTimestamp_(timestamp);
+
+    // ----------------------------------------------------------
+    // Validate nonce
+    // ----------------------------------------------------------
+
+    validateNonce_(nonce);
+
+    // ----------------------------------------------------------
+    // Construct EXACT signing string
+    //
+    // This must match the Shortcut exactly.
+    // ----------------------------------------------------------
+
+    const signingString =
+            timestamp + '|' +
+            nonce + '|' +
+            noteText + '|' +
+            pictureHash + '|' +
+            picturePath + '|' +
+            authorName + '|' +
+            noteXPosPercentage + '|' +
+            noteYPosPercentage + '|' +
+            noteWidthPercentage + '|' +
+            noteHeightPercentage;
+
+    // ----------------------------------------------------------
+    // Validate the signature
+    // ----------------------------------------------------------
+
+    validateSignature_(signingString, suppliedSignature)
+
+    // ----------------------------------------------------------
+    // Only consume the nonce AFTER authentication succeeds.
+    // ----------------------------------------------------------
+    const cache = CacheService.getScriptCache();
+    const nonceKey = 'upload_nonce_' + nonce;
+    cache.put(nonceKey, '1', NONCE_TTL_SECONDS);
+
+    // this optional parameter is not used in the signature calculation
+    // but may be present in the transmission
+    const noteIdWithinPicture = getParameter_(e, 'note_id_within_picture')
+
+    // return an object containing fields required to process the image
+    return {
+        timestamp: timestamp,
+        noteText: noteText,
+        noteXPosPercentage: noteXPosPercentage,
+        noteYPosPercentage: noteYPosPercentage,
+        noteWidthPercentage: noteWidthPercentage,
+        noteHeightPercentage: noteHeightPercentage,
+        pictureHash: pictureHash,
+        picturePath: picturePath,
+        authorName: authorName,
+        noteIdWithinPicture: noteIdWithinPicture
     };
 }
 
@@ -180,7 +288,7 @@ function validateNonce_(nonce) {
     }
 }
 
-function get_hmac_secret_() {
+function getHmacSecret_() {
 
     const props = PropertiesService.getScriptProperties();
 
@@ -199,7 +307,7 @@ function validateSignature_(signingString, suppliedSignature) {
     // Calculate expected HMAC from the signing string
     // ----------------------------------------------------------
 
-    secret = get_hmac_secret_()
+    secret = getHmacSecret_()
 
     const expectedSignatureBytes =
         Utilities.computeHmacSha256Signature(

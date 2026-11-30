@@ -21,16 +21,15 @@ function isHashPresentInFirebase_(hash) {
 }
 
 /**
- * Saves a new image record to Firebase.
- * @param {string} hash - The binary hash.
- * @param {string} filePath - The Google Drive path and filename.
+ * Saves or overwrites a record in firebase.
  */
-function saveImageRecordInFirebase_(hash, filePath) {
+function saveImageRecordInFirebase_(hash, filePath, next_note_id_within_picture) {
     const url = FIREBASE_DB_URL + "images/" + hash + ".json?auth=" + FIREBASE_SECRET;
 
     const payload = {
         "path": filePath,
-        "timestamp": new Date().toISOString()
+        "timestamp": new Date().toISOString(),
+        "next_note_id_within_picture": next_note_id_within_picture
     };
 
     const options = {
