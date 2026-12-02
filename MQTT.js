@@ -50,7 +50,7 @@ function sendMQTTDisplayEvent_(image_hash, image_path) {
     }
 }
 
-function sendMQTTNoteEvent(
+function sendMQTTNoteEvent_(
     noteText,
     authorName,
     noteXPosPercentage,
@@ -59,6 +59,7 @@ function sendMQTTNoteEvent(
     noteHeightPercentage,
     pictureHash,
     picturePath,
+    clientId,
     noteIdWithinPicture) {
 
     
@@ -87,15 +88,14 @@ function sendMQTTNoteEvent(
             noteIdWithinPicture = 1
         }
 
-        // we've logically or literally taken the note id from the entry int he record.
+        // we've logically or literally taken the note id from the entry in the record.
         // we need to bump the next note id value to keep the next note from duplicating
         // it.
         saveImageRecordInFirebase_(pictureHash, picturePath, noteIdWithinPicture+1)
     }
 
-
     payload_string = JSON.stringify({
-        note_text: note_text,
+        note_text: noteText,
         author_name: authorName,
         note_xpos_percentage: noteXPosPercentage,
         note_ypos_percentage: noteYPosPercentage,
@@ -103,6 +103,7 @@ function sendMQTTNoteEvent(
         note_height_percentage: noteHeightPercentage,
         picture_hash: pictureHash,
         picture_path: picturePath,
+        client_id: clientId,
         note_id_within_picture: noteIdWithinPicture
     });
 
@@ -129,10 +130,9 @@ function sendMQTTNoteEvent(
     const status = emqxResponse.getResponseCode()
     const body = emqxResponse.getContentText()
 
-    body['note_id'] = noteIdWithinPicture;
-
     return {
         succeeded: (status === 200) || (status == 202),
+        note_id: noteIdWithinPicture,
         body: body
     }
 }

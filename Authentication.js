@@ -163,6 +163,8 @@ function authenticateNoteRequest_(e) {
 
     const nonce = getParameter_(e, 'nonce');
 
+    const clientId = getParameter_(e, 'client_id');
+
     const noteText = getParameter_(e, 'note_text');
     const authorName = getParameter_(e, 'author_name');
 
@@ -178,6 +180,7 @@ function authenticateNoteRequest_(e) {
 
     if (!timestamp ||
         !nonce ||
+        !clientId ||
         !noteText ||
         !authorName ||
         !noteXPosPercentage ||
@@ -213,6 +216,7 @@ function authenticateNoteRequest_(e) {
     const signingString =
             timestamp + '|' +
             nonce + '|' +
+            clientId + '|' +
             noteText + '|' +
             pictureHash + '|' +
             picturePath + '|' +
@@ -242,6 +246,7 @@ function authenticateNoteRequest_(e) {
     // return an object containing fields required to process the image
     return {
         timestamp: timestamp,
+        clientId: clientId,
         noteText: noteText,
         noteXPosPercentage: noteXPosPercentage,
         noteYPosPercentage: noteYPosPercentage,

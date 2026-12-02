@@ -77,13 +77,21 @@ function handleNoteRequest_(payload) {
         payload.noteHeightPercentage,
         payload.pictureHash,
         payload.picturePath,
+        payload.clientId,
         payload.noteIdWithinPicture
     );
 
-    return ContextService.createTextOutput(JSON.stringify({
+    if (mqttResult.succeeded) {
+        data_obj = {'note_id': mqttResult.note_id};
+        response_body = JSON.stringify(data_obj);
+    } else {
+        response_body = mqttResult.body
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
         success: mqttResult.succeeded,
-        response: mqttResult.body
-    })).setMimeType(ContextService.MimeType.JSON);
+        response: response_body
+    })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function handleUploadRequest_(payload) {
